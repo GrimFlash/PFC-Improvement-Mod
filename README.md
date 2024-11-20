@@ -25,10 +25,9 @@ Copy the compiled binary and settings.ini files from the bin/ folder into the ga
 
 ## Thanks to the people who have helped the mod along the way
 * KoviDomi
-* Labrys
+* Labreezy
 * Neptune
 * NeoStrayCat
-* Labreezy
 * SegGel
 * Karasu
 * Everybody in the P4AU community that has given support or feedback of any kind!
