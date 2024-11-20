@@ -135,7 +135,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;P4AU_IM_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -259,8 +259,17 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="export\dinput8.def" />
-    <None Include="resource\palettes.ini" />
-    <None Include="resource\settings.ini" />
+    <CopyFileToFolders Include="resource\palettes.ini">
+      <DeploymentContent>false</DeploymentContent>
+      <FileType>Document</FileType>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </DeploymentContent>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </DeploymentContent>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="resource\settings.ini">
+      <FileType>Document</FileType>
+    </CopyFileToFolders>
     <None Include="src\Core\settings.def" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
