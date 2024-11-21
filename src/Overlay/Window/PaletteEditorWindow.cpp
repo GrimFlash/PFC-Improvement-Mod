@@ -85,11 +85,19 @@ void PaletteEditorWindow::Draw()
 	CheckSelectedPalOutOfBound();
 
 	CharacterSelection();
-	PaletteSelection();
-	FileSelection();
-	EditingModesSelection();
-	ShowPaletteBoxes();
-	SavePaletteToFile();
+
+	if (m_selectedCharPalHandle->GetOrigCharPalIndex() != m_selectedCharPalHandle->GetOrigPersonaPalIndex())
+	{
+		ImGui::Text("Character and Persona Palettes do not match.\nPlease go back to character select and pick the same\npalette for both Character and Persona to use the Palette\nEditor.");
+	}
+	else
+	{
+		PaletteSelection();
+		FileSelection();
+		EditingModesSelection();
+		ShowPaletteBoxes();
+		SavePaletteToFile();
+	}
 }
 
 bool PaletteEditorWindow::HasNullPointer()
