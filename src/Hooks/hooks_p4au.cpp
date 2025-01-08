@@ -178,19 +178,11 @@ __int64 __stdcall GetCharObjPointersDetour()
 	__asm
 	{
 		push rax
-		push rbx
 		push rcx
 		push rdx
-		push rsi
-		push rdi
-		push r8
-		push r9
-		push r10
-		push r11
-
-		mov rbx, rcx
-		add rbx, 8h
-		mov addr, rbx
+		
+		add rcx, 8h
+		mov addr, rcx
 	}
 
 	g_interfaces.player1.SetCharDataPtr(addr);
@@ -199,15 +191,8 @@ __int64 __stdcall GetCharObjPointersDetour()
 
 	__asm
 	{
-		pop r11
-		pop r10
-		pop r9
-		pop r8
-		pop rdi
-		pop rsi
 		pop rdx
 		pop rcx
-		pop rbx
 		pop rax
 	}
 
@@ -335,8 +320,8 @@ bool hooks_p4au::SigScan_p4au()
 	GetMatchStateAddr = HookManager::SigScan("GetMatchStateAddr", "\x48\x89\x00\x00\x89\x41\x00\x48\x89\x00\x00\x89\x81\x00\x00\x00\x00\xC7\x81\x88\x00\x00\x00",
 		"xx??xx?xx??xx????xxxxxx", 0x1363F330);
 	
-	GetCharObjPointersAddr = HookManager::SigScan("GetCharObjPointers", "\x4C\x89\x00\x00\x00\xB8\x00\x00\x00\x00\xC3\x7D",
-		"xx???x????xx", 0x1363F330);
+	GetCharObjPointersAddr = HookManager::SigScan("GetCharObjPointers", "\x89\xD0\x4C\x89\x00\x00\x00\xB8\x00\x00\x00\x00\xC3",
+		"xxxx???x????x", 0x1363F330);
 
 	GetPalBasePointersAddr = HookManager::SigScan("GetPalBaseAddr", "\x40\x00\x48\x83\xEC\x00\x83\x79\x18\x00\x48\x89",
 		"x?xxx?xxx?xx", 0x1363F330);
