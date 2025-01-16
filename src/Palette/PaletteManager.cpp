@@ -514,7 +514,7 @@ bool PaletteManager::PaletteArchiveDownloaded()
 }
 
 // PersonaPalFix - Breakpoint this function
-bool PaletteManager::SwitchPalette(CharIndex charIndex, CharPaletteHandle& palHandle, int newCustomPalIndex)
+bool PaletteManager::SwitchPalette(CharIndex charIndex, CharPaletteHandle& palHandle, int newCustomPalIndex, int palType)
 {
 	int totalCharPals = m_customPalettes[charIndex].size();
 
@@ -522,7 +522,7 @@ bool PaletteManager::SwitchPalette(CharIndex charIndex, CharPaletteHandle& palHa
 		return false;
 
 	palHandle.SetSelectedCustomPalIndex(newCustomPalIndex);
-	palHandle.ReplacePalData(&m_customPalettes[charIndex][newCustomPalIndex]);
+	palHandle.ReplacePalData(&m_customPalettes[charIndex][newCustomPalIndex], palType);
 
 	return true;
 }

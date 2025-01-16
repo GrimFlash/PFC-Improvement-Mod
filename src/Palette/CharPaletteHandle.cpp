@@ -125,12 +125,21 @@ int& CharPaletteHandle::GetMeganePalIndexRef()
 }
 
 // PersonaPalFix:Investigate
-void CharPaletteHandle::ReplacePalData(IMPL_data_t* newPaletteData)
+void CharPaletteHandle::ReplacePalData(IMPL_data_t* newPaletteData, int palType)
 {
 	SetCurrentPalInfo(&newPaletteData->palInfo);
 
-	ReplaceAllPalFiles(newPaletteData, m_switchCharPalIndex1);
-	ReplaceAllPalFiles(newPaletteData, m_switchCharPalIndex2);
+	switch (palType)
+	{
+	case 1:
+		ReplaceAllPalFiles(newPaletteData, m_switchCharPalIndex1);
+		ReplaceAllPalFiles(newPaletteData, m_switchCharPalIndex2);
+		break;
+
+	case 2:
+		ReplaceAllPalFiles(newPaletteData, m_switchPersonaPalIndex1);
+		ReplaceAllPalFiles(newPaletteData, m_switchPersonaPalIndex2);
+	}
 
 	UpdatePalette();
 }

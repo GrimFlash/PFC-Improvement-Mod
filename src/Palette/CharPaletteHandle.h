@@ -72,7 +72,7 @@ private:
 	void SetPersonaPaletteIndex(int palIndex);
 	void SetMeganePaletteIndex(int palIndex);
 
-	void ReplacePalData(IMPL_data_t* newPaletteData);
+	void ReplacePalData(IMPL_data_t* newPaletteData, int palType = 1);
 	void OnMatchInit();
 	int GetNextValidIndex(int currentIndex, int excludeIndex1, int excludeIndex2, int excludeIndex3 = -1, int excludeIndex4 = -1);
 	void OnMatchRematch();

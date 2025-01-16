@@ -32,7 +32,7 @@ public:
 	// ret == -3, default palette or no name given
 	int FindCustomPalIndex(CharIndex charIndex, const char* palNameToFind);
 	bool PaletteArchiveDownloaded();
-	bool SwitchPalette(CharIndex charIndex, CharPaletteHandle& palHandle, int newCustomPalIndex);
+	bool SwitchPalette(CharIndex charIndex, CharPaletteHandle& palHandle, int newCustomPalIndex, int palType = 1);
 	void ReplacePaletteFile(const char* newPalData, PaletteFile palFile, CharPaletteHandle& palHandle);
 	void RestoreOrigPal(CharPaletteHandle& palHandle);
 	const char* GetCurPalFileAddr(PaletteFile palFile, CharPaletteHandle& palHandle);
