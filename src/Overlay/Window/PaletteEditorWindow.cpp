@@ -29,18 +29,42 @@ void PaletteEditorWindow::ShowAllPaletteSelections(const std::string& windowID)
 		return;
 	}
 
-	const char* p1BtnText = " Player1 ";
-	const char* p2BtnText = " Player2 ";
-	const std::string p1PopupID = "select1-1" + windowID;
-	const std::string p2PopupID = "select2-1" + windowID;
+	const char* p1CharBtnText = " Player1 Character ";
+	const char* p1PersonaBtnText = " Player1 Persona ";
+
+	const char* p2CharBtnText = " Player2 Character ";
+	const char* p2PersonaBtnText = " Player2 Persona ";
+
+	const std::string p1CharPopupID = "select1-1" + windowID;
+	const std::string p1PersonaPopupID = "select1-2" + windowID;
+
+	const std::string p2CharPopupID = "select2-1" + windowID;
+	const std::string p2PersonaPopupID = "select2-2" + windowID;
 
 	ImGui::BeginGroup();
 
-	ShowPaletteSelectButton(g_interfaces.player1, p1BtnText, p1PopupID.c_str());
-	ShowPaletteSelectButton(g_interfaces.player2, p2BtnText, p2PopupID.c_str());
+	ShowPaletteSelectButton(g_interfaces.player1, p1CharBtnText, p1CharPopupID.c_str());
+
+	if (AreIndexesDifferent(g_interfaces.player1))
+		ShowPaletteSelectButton(g_interfaces.player1, p1PersonaBtnText, p1PersonaPopupID.c_str(), 2);
+
+	ImGui::NewLine();
+
+	ShowPaletteSelectButton(g_interfaces.player2, p2CharBtnText, p2CharPopupID.c_str());
+
+	if (AreIndexesDifferent(g_interfaces.player2))
+		ShowPaletteSelectButton(g_interfaces.player2, p2PersonaBtnText, p2PersonaPopupID.c_str(), 2);
 
 	ImGui::EndGroup();
 
+}
+
+bool PaletteEditorWindow::AreIndexesDifferent(Player player)
+{
+	if (player.GetPalHandle().GetCharPalIndexRef() != player.GetPalHandle().GetPersonaPalIndexRef())
+		return true;
+	else
+		return false;
 }
 
 void PaletteEditorWindow::ShowReloadAllPalettesButton()
@@ -486,7 +510,7 @@ void PaletteEditorWindow::CheckSelectedPalOutOfBound()
 	}
 }
 
-void PaletteEditorWindow::ShowPaletteSelectButton(Player& playerHandle, const char* btnText, const char* popupID)
+void PaletteEditorWindow::ShowPaletteSelectButton(Player& playerHandle, const char* btnText, const char* popupID, int palType)
 {
 	CharPaletteHandle& charPalHandle = playerHandle.GetPalHandle();
 	int selected_pal_index = g_interfaces.pPaletteManager->GetCurrentCustomPalIndex(charPalHandle);
@@ -514,10 +538,10 @@ void PaletteEditorWindow::ShowPaletteSelectButton(Player& playerHandle, const ch
 	ImGui::TextUnformatted(palInfo.palName);
 	ShowHoveredPaletteInfoToolTip(palInfo, charIndex, 0);
 
-	ShowPaletteSelectPopup(charPalHandle, charIndex, popupID);
+	ShowPaletteSelectPopup(charPalHandle, charIndex, popupID, palType);
 }
 
-void PaletteEditorWindow::ShowPaletteSelectPopup(CharPaletteHandle& charPalHandle, CharIndex charIndex, const char* popupID)
+void PaletteEditorWindow::ShowPaletteSelectPopup(CharPaletteHandle& charPalHandle, CharIndex charIndex, const char* popupID, int palType)
 {
 	static int hoveredPalIndex = 0;
 	bool pressed = false;
@@ -542,7 +566,7 @@ void PaletteEditorWindow::ShowPaletteSelectPopup(CharPaletteHandle& charPalHandl
 			if (ImGui::Selectable(palInfo.palName))
 			{
 				pressed = true;
-				g_interfaces.pPaletteManager->SwitchPalette(charIndex, charPalHandle, i);
+				g_interfaces.pPaletteManager->SwitchPalette(charIndex, charPalHandle, i, palType);
 
 				// Updating palette editor's array if this is the currently selected character
 				if (&charPalHandle == m_selectedCharPalHandle)

@@ -25,6 +25,7 @@ public:
 protected:
 	void Draw() override;
 private:
+	bool AreIndexesDifferent(Player player);
 	bool HasNullPointer();
 	void InitializeSelectedCharacters();
 	void CharacterSelection();
@@ -38,8 +39,8 @@ private:
 	bool ShowOverwritePopup(bool* p_open, const wchar_t* wFullPath, const char* filename);
 	void CheckSelectedPalOutOfBound();
 	// void ShowOnlinePaletteResetButton(Player& playerHandle, uint16_t thisPlayerMatchPlayerIndex, const char* btnText);
-	void ShowPaletteSelectButton(Player& playerHandle, const char* btnText, const char* popupID);
-	void ShowPaletteSelectPopup(CharPaletteHandle& charPalHandle, CharIndex charIndex, const char* popupID);
+	void ShowPaletteSelectButton(Player& playerHandle, const char* btnText, const char* popupID, int palType = 1);
+	void ShowPaletteSelectPopup(CharPaletteHandle& charPalHandle, CharIndex charIndex, const char* popupID, int palType = 1);
 	void ShowHoveredPaletteInfoToolTip(const IMPL_info_t& palInfo, CharIndex charIndex, int palIndex);
 	// void HandleHoveredPaletteSelection(CharPaletteHandle* charPalHandle, CharIndex charIndex, int palIndex, const char* popupID, bool pressed);
 	void ShowPaletteRandomizerButton(const char* btnID, Player& playerHandle);
