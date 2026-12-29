@@ -8,7 +8,7 @@
 
 void MatchState::OnMatchInit()
 {
-	if (!setup)
+	if (!WindowManager::GetInstance().IsInitialized())
 	{
 		return;
 	}
