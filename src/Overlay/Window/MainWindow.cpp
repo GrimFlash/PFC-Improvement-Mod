@@ -128,15 +128,13 @@ void MainWindow::DrawUtilButtons() const
 	}
 
 	ImGui::SameLine();
-	ImGui::ButtonUrl("Discord", MOD_LINK_DISCORD, BTN_SIZE);
+	ImGui::ButtonUrl("PFC Discord", MOD_LINK_PFC_DISCORD);
 
-	/*
 	ImGui::SameLine();
-	ImGui::ButtonUrl("Forum", MOD_LINK_FORUM, BTN_SIZE);
+	ImGui::ButtonUrl("IM Hub Discord", MOD_LINK_IM_DISCORD);
 
 	ImGui::SameLine();
 	ImGui::ButtonUrl("GitHub", MOD_LINK_GITHUB, BTN_SIZE);
-	*/
 }
 
 void MainWindow::DrawLoadedSettingsValuesSection() const
