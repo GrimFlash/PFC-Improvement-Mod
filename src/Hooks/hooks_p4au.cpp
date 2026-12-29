@@ -11,8 +11,6 @@
 #include "sigscan.h"
 #include "hooks_d3d9.h"
 
-inline bool gameStartup = false;
-
 intptr_t GetGameStateAddr = 0;
 __int64 (__fastcall* pGetGameStateOriginal)(__int64, int); // Original function. Type, calling convention, and parameters MUST match original
 __int64 __stdcall GetGameStateDetour(__int64 a1, int a2) // Detour function
@@ -28,14 +26,8 @@ __int64 __stdcall GetGameStateDetour(__int64 a1, int a2) // Detour function
 		mov[r12], rcx
 	}
 
-	// Menu will be toggleable starting at the title screen
-	if (gameStartup == false && *g_gameVals.pGameState == GameState_IntroVideoPlaying)
-	{
-		WindowManager::GetInstance().Setup();
-		hooks_d3d9::Setup();
-
-		gameStartup = true;
-	}
+	if (*g_gameVals.pGameState == GameState_TitleScreen)
+		WindowManager::GetInstance().ShowStartupNotification();
 
 	if (*g_gameVals.pGameState == GameState_VictoryScreen || GameState_MainMenu || GameState_SimpleResults)
 		MatchState::OnMatchEnd();
@@ -235,25 +227,18 @@ __int64 __stdcall GetPalBasePointersDetour(uintptr_t* player)
 
 void hooks_p4au::Setup()
 {
-	// GetGameStateAddr is scanned first to get menu initialized
-	GetGameStateAddr = HookManager::SigScan("GetGameStateTitleScreen", "\x89\x91\x00\x00\x00\x00\xE9\x00\x00\x00\x00\xCC",
-		"xx????x????x");
-
-	// Create Hook
-	if (MH_CreateHook(reinterpret_cast<LPVOID*>(GetGameStateAddr),
-		&GetGameStateDetour,
-		(LPVOID*)&pGetGameStateOriginal)
-	) LOG(1, "hooks_p4au: Unable to hook GetGameState\n");
-
-	// Enable Hook
-	if (MH_EnableHook(reinterpret_cast<LPVOID*>(GetGameStateAddr)))
-		LOG(1, "Unable to enable GetGameStateDetour\n");
-
 	SigScan_p4au();
 }
 
 void hooks_p4au::EnableHooks()
 {
+	// GetGameStateAddr
+	if (MH_CreateHook(reinterpret_cast<LPVOID*>(GetGameStateAddr),
+		&GetGameStateDetour,
+		(LPVOID*)&pGetGameStateOriginal)
+		) LOG(1, "hooks_p4au: Unable to hook GetGameState\n");
+	if (MH_EnableHook(reinterpret_cast<LPVOID*>(GetGameStateAddr)))
+		LOG(1, "Unable to enable GetGameStateDetour\n");
 
 	// GetFrameCounter
 	if (MH_CreateHook(reinterpret_cast<LPVOID*>(GetFrameCounterAddr),
@@ -306,8 +291,12 @@ void hooks_p4au::EnableHooks()
 
 // P4U2 is a x64 game, meaning that signature scanning can be slow if you are not careful. When you add signatures here, make sure to test the speed.
 // Can add a baseOffset parameter to have it start later in the module to speed up the scan
+// Reminder to self to deprecate sigscanning in favor of raw addresses in the interest of speed - GrimFlash
 bool hooks_p4au::SigScan_p4au()
 {
+	GetGameStateAddr = HookManager::SigScan("GetGameStateTitleScreen", "\x89\x91\x00\x00\x00\x00\xE9\x00\x00\x00\x00\xCC",
+		"xx????x????x");
+
 	GetFrameCounterAddr = HookManager::SigScan("GetFrameCounter", "\x40\x00\x53\x56\x57\x41\x00\x41\x00\x41\x00\x48\x8B\x00\x48\x83\xEC\x00\x0F\x29",
 		"x?xxxx?x?x?xx?xxx?xx");
 
