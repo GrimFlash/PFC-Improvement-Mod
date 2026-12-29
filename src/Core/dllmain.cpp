@@ -47,7 +47,8 @@ void P4AU_IM_Shutdown()
 	MH_RemoveHook(MH_ALL_HOOKS);
 	MH_Uninitialize();
 
-	WindowManager::GetInstance().Destroy();
+	WindowManager::GetInstance().Shutdown();
+	CleanupInterfaces();
 	closeLogger();
 }
 
@@ -109,8 +110,8 @@ void P4AU_IM_Start(const HMODULE instance)
 		LOG(1, "Unable to initialize minhook\n");
 
 	g_interfaces.pPaletteManager = new PaletteManager();
-	hooks_p4au::Setup();
-
+	
+	hooks_d3d9::Setup();
 }
 
 BOOL WINAPI DllMain(
@@ -136,7 +137,6 @@ BOOL WINAPI DllMain(
 	case DLL_PROCESS_DETACH:
 		P4AU_IM_Shutdown();
 		FreeLibrary(hOriginalDinput);
-		FreeLibraryAndExitThread(instance, 0);
 		break;
 	}
 	return TRUE;
