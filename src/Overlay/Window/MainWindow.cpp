@@ -130,9 +130,6 @@ void MainWindow::DrawUtilButtons() const
 	ImGui::SameLine();
 	ImGui::ButtonUrl("Discord", MOD_LINK_DISCORD, BTN_SIZE);
 
-	ImGui::SameLine();
-	ImGui::ButtonUrl("Donate", MOD_LINK_DONATE, BTN_SIZE);
-
 	/*
 	ImGui::SameLine();
 	ImGui::ButtonUrl("Forum", MOD_LINK_FORUM, BTN_SIZE);
