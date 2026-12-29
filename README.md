@@ -37,11 +37,11 @@ Copy the compiled binary and settings.ini files from the bin/ folder into the ga
 
 ## Legal
 ```
-P4AU Improvement Mod is NOT associated with Atlus, Sega, Arc System Works, or any of its partners / affiliates.
-P4AU Improvement Mod is NOT intended for malicious use.
-P4AU Improvement Mod is NOT intended to give players unfair advantages in online matches.
-P4AU Improvement Mod is NOT intended to unlock unreleased / unpurchased contents of the game.
-P4AU Improvement Mod should only be used on the official version that you legally purchased and own.
+PFC Improvement Mod is NOT associated with Atlus, Sega, Arc System Works, or any of its partners / affiliates.
+PFC Improvement Mod is NOT intended for malicious use.
+PFC Improvement Mod is NOT intended to give players unfair advantages in online matches.
+PFC Improvement Mod is NOT intended to unlock unreleased / unpurchased contents of the game.
+PFC Improvement Mod should only be used on the official version that you legally purchased and own.
 
-Use P4AU Improvement Mod at your own risk.
-I, GrimFlash, am not responsible for what happens while using P4AU Improvement Mod. You take full reponsibility for any outcome that happens to you while using this application.
+Use PFC Improvement Mod at your own risk.
+I, GrimFlash, am not responsible for what happens while using PFC Improvement Mod. You take full reponsibility for any outcome that happens to you while using this application.
