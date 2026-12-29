@@ -4,36 +4,18 @@
 
 #include <d3d9.h>
 
-inline bool setup = false;
-
-inline HWND window = nullptr;
-inline WNDCLASSEX windowClass = { };
-inline WNDPROC originalWindowProcess = nullptr;
-
-bool SetupWindow(const wchar_t* windowName) noexcept;
-void DestroyWindow() noexcept;
-
 class WindowManager
 {
 public:
-	LPDIRECT3DDEVICE9 device = nullptr;
-	LPDIRECT3D9 d3d9 = nullptr;
-
 	static WindowManager& GetInstance();
 	WindowContainer* GetWindowContainer() const { return m_windowContainer; }
-
-	bool SetupWindowClass(const wchar_t* windowClassName) noexcept;
-	void DestroyWindowClass() noexcept;
-
-	bool SetupDirectX() noexcept;
-	void DestroyDirectX() noexcept;
-
-	void Setup();
-
-	void SetupMenu(LPDIRECT3DDEVICE9 device) noexcept;
-	void Destroy() noexcept;
-
-	void Render() noexcept;
+	void Initialize(IDirect3DDevice9* device);
+	void ShowStartupNotification();
+	void Shutdown();
+	void Render(IDirect3DDevice9* pDevice);
+	void InvalidateDeviceObjects();
+	void CreateDeviceObjects();
+	bool IsInitialized() const { return m_initialized; }
 
 private:
 	WindowManager() = default;
@@ -41,6 +23,8 @@ private:
 	void DrawAllWindows() const;
 
 	static WindowManager* m_instance;
+	bool m_initialized = false;
+	bool m_gameStartup = true;
 	WindowContainer* m_windowContainer = nullptr;
 	Logger* m_pLogger = nullptr;
 };

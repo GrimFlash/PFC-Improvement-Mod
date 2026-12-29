@@ -15,27 +15,26 @@
 #include <imgui.h>
 #include <imgui_impl_win32.h>
 #include <imgui_impl_dx9.h>
+#include <ctime>
+#include <Hooks/hooks_p4au.h>
 
 #define DEFAULT_ALPHA 0.87f
 
 int keyToggleMainWindow;
 
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
-	HWND window,
-	UINT message,
-	WPARAM wideParam,
-	LPARAM longParam
-);
-
-// window process
-LRESULT CALLBACK WindowProcess(
-	HWND window,
-	UINT message,
-	WPARAM wideParam,
-	LPARAM longParam
-);
-
 WindowManager* WindowManager::m_instance = nullptr;
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+static WNDPROC oWndProc = nullptr;
+static HWND hGameWindow = nullptr;
+
+static LRESULT CALLBACK hkWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
+		return TRUE;
+	return CallWindowProcW(oWndProc, hWnd, msg, wParam, lParam);
+}
 
 WindowManager& WindowManager::GetInstance()
 {
@@ -46,178 +45,42 @@ WindowManager& WindowManager::GetInstance()
 	return *m_instance;
 }
 
-bool WindowManager::SetupWindowClass(const wchar_t* windowClassName) noexcept
+void WindowManager::Initialize(IDirect3DDevice9* device)
 {
-	// populate window class
-	windowClass.cbSize = sizeof(WNDCLASSEX);
-	windowClass.style = CS_HREDRAW | CS_VREDRAW;
-	windowClass.lpfnWndProc = DefWindowProc;
-	windowClass.cbClsExtra = 0;
-	windowClass.cbWndExtra = 0;
-	windowClass.hInstance = GetModuleHandle(NULL);
-	windowClass.hIcon = NULL;
-	windowClass.hCursor = NULL;
-	windowClass.hbrBackground = NULL;
-	windowClass.lpszMenuName = NULL;
-	windowClass.lpszClassName = windowClassName;
-	windowClass.hIconSm = NULL;
-
-	// register
-	if (!RegisterClassEx(&windowClass))
-		return false;
-
-	return true;
-}
-
-void WindowManager::DestroyWindowClass() noexcept
-{
-	UnregisterClass(
-		windowClass.lpszClassName,
-		windowClass.hInstance
-	);
-}
-
-bool SetupWindow(const wchar_t* windowName) noexcept
-{
-	// create temp window
-	window = CreateWindow(
-		windowClass.lpszClassName,
-		windowName,
-		WS_OVERLAPPEDWINDOW,
-		0,
-		0,
-		100,
-		100,
-		0,
-		0,
-		windowClass.hInstance,
-		0
-	);
-
-	if (!window)
-		return false;
-
-	return true;
-}
-
-void DestroyWindow() noexcept
-{
-	if (window)
-		DestroyWindow(window);
-}
-
-bool WindowManager::SetupDirectX() noexcept
-{
-	LOG(1, "CreateDevice\n")
-
-		const auto handle = GetModuleHandle(L"d3d9.dll");
-
-	if (!handle)
-		return false;
-
-	using CreateFn = LPDIRECT3D9(__stdcall*)(UINT);
-
-	const auto create = reinterpret_cast<CreateFn>(GetProcAddress(
-		handle,
-		"Direct3DCreate9"
-	));
-
-	if (!create)
-		return false;
-
-	d3d9 = create(D3D_SDK_VERSION);
-
-	if (!d3d9)
-		return false;
-
-	D3DPRESENT_PARAMETERS params = { };
-	params.BackBufferWidth = 0;
-	params.BackBufferHeight = 0;
-	params.BackBufferFormat = D3DFMT_UNKNOWN;
-	params.BackBufferCount = 0;
-	params.MultiSampleType = D3DMULTISAMPLE_NONE;
-	params.MultiSampleQuality = NULL;
-	params.SwapEffect = D3DSWAPEFFECT_DISCARD;
-	params.hDeviceWindow = window;
-	params.Windowed = 1;
-	params.EnableAutoDepthStencil = 0;
-	params.AutoDepthStencilFormat = D3DFMT_UNKNOWN;
-	params.Flags = NULL;
-	params.FullScreen_RefreshRateInHz = 0;
-	params.PresentationInterval = 0;
-
-	logD3DPParams(&params, true);
-
-	if (d3d9->CreateDevice(
-		D3DADAPTER_DEFAULT,
-		D3DDEVTYPE_NULLREF,
-		window,
-		D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT,
-		&params,
-		&device
-	) < 0)
+	if (m_initialized)
 	{
-		LOG(1, "CreateDevice failed to be created with original PresentationParameters\n");
-		return false;
+		return;
 	}
-	else
-	{
-		LOG(1, "\tAdapter: %d\n\tDeviceType: %d\n\thFocusWindow: 0x%p\n\tBehaviorFlags: 0x%p\n",
-			D3DADAPTER_DEFAULT, D3DDEVTYPE_NULLREF, window, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT);
-
-		LOG(1, "CreateDeviceEx created with original PresentationParameters\n");
-	}
-
-	return true;
-}
-
-void WindowManager::DestroyDirectX() noexcept
-{
-	if (device)
-	{
-		device->Release();
-		device = NULL;
-	}
-
-	if (d3d9)
-	{
-		d3d9->Release();
-		d3d9 = NULL;
-	}
-}
-
-void WindowManager::Setup()
-{
-	if (!SetupWindowClass(L"P4AU IM Class"))
-		LOG(1, "WindowManager: Failed to create window class.\n");
-
-	if (!SetupWindow(L"P4AU IM Window"))
-		LOG(1, "WindowManager: Failed to create window.\n");
-
-	if (!SetupDirectX())
-		LOG(1, "Failed to create device.\n");
-
-	DestroyWindow();
-	DestroyWindowClass();
-}
-
-void WindowManager::SetupMenu(LPDIRECT3DDEVICE9 device) noexcept
-{
+	
 	LOG(2, "WindowManager::Initialize\n");
 
-	auto params = D3DDEVICE_CREATION_PARAMETERS{ };
-	device->GetCreationParameters(&params);
+	if (!device)
+	{
+		LOG(2, "Direct3DDevice9 not found!\n");
+		return;
+	}
 
-	window = params.hFocusWindow;
+	D3DDEVICE_CREATION_PARAMETERS cp{};
+	if (FAILED(device->GetCreationParameters(&cp)))
+	{
+		LOG(2, "Direct3DDevice9 failed to get Creation Parameters\n");
+		return;
+	}
 
-	originalWindowProcess = reinterpret_cast<WNDPROC>(
-		SetWindowLongPtr(window, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(WindowProcess))
-	);
+	hGameWindow = cp.hFocusWindow;
+
+	oWndProc = (WNDPROC)SetWindowLongPtrW(hGameWindow, GWLP_WNDPROC, (LONG_PTR)hkWndProc);
+	if (!oWndProc)
+		LOG(1, "Failed to hook WndProc: %lu\n", GetLastError());
 
 	ImGui::CreateContext();
 
-	ImGui_ImplWin32_Init(window);
-	ImGui_ImplDX9_Init(device);
+	m_initialized = ImGui_ImplWin32_Init(hGameWindow) && ImGui_ImplDX9_Init(device);
+	if (!m_initialized)
+	{
+		LOG(2, "ImGui initialization failed!\n");
+		return;
+	}
 
 	m_pLogger = g_imGuiLogger;
 
@@ -251,7 +114,21 @@ void WindowManager::SetupMenu(LPDIRECT3DDEVICE9 device) noexcept
 		ImGui::GetIO().Fonts->AddFontDefault();
 	}
 
-	// Set up toggle button as F1
+	// Add Unicode font
+
+	ImFontConfig config;
+	config.MergeMode = true;
+	config.OversampleH = 1;
+	config.OversampleV = 1;
+	config.PixelSnapH = true;
+
+	const ImWchar* ranges = ImGui::GetIO().Fonts->GetGlyphRangesJapanese();
+	ranges = ranges + 2; // Skip default ranges to prevent overwriting the default font
+
+	ImGui::GetIO().Fonts->AddFontFromMemoryCompressedTTF(mplusMedium_compressed_data, mplusMedium_compressed_size,
+		unicodeFontSize, &config, ranges);
+
+	// Set up toggle button
 	keyToggleMainWindow = Settings::getButtonValue(Settings::settingsIni.togglebutton);
 	m_pLogger->Log("[system] Toggling key set to '%s'\n", Settings::settingsIni.togglebutton.c_str());
 
@@ -265,43 +142,79 @@ void WindowManager::SetupMenu(LPDIRECT3DDEVICE9 device) noexcept
 	ImGui::NewFrame();
 	ImGui::EndFrame();
 
-	std::string notificationText = MOD_WINDOW_TITLE;
-	notificationText += " ";
-	notificationText += MOD_VERSION_NUM;
-
-#ifdef _DEBUG
-		notificationText += " (DEBUG)";
-#endif
-
-	g_notificationBar->AddNotification("%s (Press %s to open the main window)",
-		notificationText.c_str(), Settings::settingsIni.togglebutton.c_str());
+	srand(time(NULL));
 
 	m_pLogger->Log("[system] Finished initialization\n");
 	m_pLogger->LogSeparator();
 	LOG(2, "Initialize end\n");
 
-	setup = true;
+	hooks_p4au::Setup();
 }
 
-void WindowManager::Destroy() noexcept
+void WindowManager::ShowStartupNotification()
 {
-	if (!setup)
+	if (m_gameStartup)
+	{
+		std::string notificationText = MOD_WINDOW_TITLE;
+		notificationText += " ";
+		notificationText += MOD_VERSION_NUM;
+
+#ifdef _DEBUG
+		notificationText += " (DEBUG)";
+#endif
+		g_notificationBar->AddNotification("%s (Press %s to open the main window)",
+			notificationText.c_str(), Settings::settingsIni.togglebutton.c_str());
+
+		m_gameStartup = false;
+	}
+}
+
+void WindowManager::Shutdown() 
+{
+	if (!m_initialized)
 		return;
 
-	LOG(2, "WindowManager::Destroy\n");
+	LOG(2, "WindowManager::Shutdown\n");
 
 	SAFE_DELETE(m_windowContainer);
 	delete m_instance;
+
+	if (oWndProc)
+		SetWindowLongPtrW(hGameWindow, GWLP_WNDPROC, (LONG_PTR)oWndProc);
 
 	ImGui_ImplDX9_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
 }
 
-void WindowManager::Render() noexcept
+void WindowManager::InvalidateDeviceObjects()
 {
-	if (!setup)
+	if (!m_initialized)
+	{
 		return;
+	}
+
+	LOG(2, "WindowManager::InvalidateDeviceObjects\n");
+	ImGui_ImplDX9_InvalidateDeviceObjects();
+}
+
+void WindowManager::CreateDeviceObjects()
+{
+	if (!m_initialized)
+	{
+		return;
+	}
+
+	LOG(2, "WindowManager::CreateDeviceObjects\n");
+	ImGui_ImplDX9_CreateDeviceObjects();
+}
+
+void WindowManager::Render(IDirect3DDevice9* pDevice)
+{
+	if (!m_initialized)
+	{
+		return;
+	}
 
 	LOG(7, "WindowManager::Render\n");
 
@@ -309,6 +222,17 @@ void WindowManager::Render() noexcept
 
 	ImGui_ImplDX9_NewFrame();
 	ImGui_ImplWin32_NewFrame();
+
+	// without backbuffer, ImGui clamps it's windows in a small rectangle
+	IDirect3DSurface9* backBuffer = nullptr;
+	if (SUCCEEDED(pDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer))) {
+		D3DSURFACE_DESC desc{};
+		if (SUCCEEDED(backBuffer->GetDesc(&desc))) {
+			ImGui::GetIO().DisplaySize = ImVec2(static_cast<float>(desc.Width), static_cast<float>(desc.Height));
+		}
+		backBuffer->Release();
+	}
+
 	ImGui::NewFrame();
 
 	bool isMainWindowOpen =
@@ -322,11 +246,13 @@ void WindowManager::Render() noexcept
 	bool isFrameDataWindowOpen =
 		m_windowContainer->GetWindow(WindowType_FrameDataWindow)->IsOpen();
 
+	/*
 	if (*g_gameVals.pGameState == GameState_InMatch)
 	{
 		ImGui::GetIO().MouseDrawCursor = isMainWindowOpen || isDebugWindowOpen || isLogWindowOpen
 		|| isPaletteEditorWindowOpen || isFrameDataWindowOpen;
 	}
+	*/
 
 	DrawAllWindows();
 
@@ -338,12 +264,12 @@ void WindowManager::Render() noexcept
 
 void WindowManager::HandleButtons()
 {
-	if (!setup)
+	if (!m_initialized)
 	{
 		return;
 	}
 
-	if (ImGui::IsKeyPressed(keyToggleMainWindow))
+	if (ImGui::IsKeyPressed(keyToggleMainWindow, false))
 	{
 		m_windowContainer->GetWindow(WindowType_Main)->ToggleOpen();
 	}
@@ -355,28 +281,4 @@ void WindowManager::DrawAllWindows() const
 	{
 		window.second->Update();
 	}
-}
-
-LRESULT CALLBACK WindowProcess(
-	HWND window,
-	UINT message,
-	WPARAM wideParam,
-	LPARAM longParam
-)
-{
-	// pass messages to imgui
-	if (ImGui_ImplWin32_WndProcHandler(
-		window,
-		message,
-		wideParam,
-		longParam
-	)) return 1L;
-
-	return CallWindowProc(
-		originalWindowProcess,
-		window,
-		message,
-		wideParam,
-		longParam
-	);
 }
