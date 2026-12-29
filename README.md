@@ -1,4 +1,6 @@
-# P4AU-Improvement-Mod
+<img width="416" height="318" alt="fight_club" src="https://github.com/user-attachments/assets/3514582f-9b48-4638-b289-cc784c5da447" />
+
+# PFC-Improvement-Mod
 Additional features and tweaks for the Steam version of Persona 4 Arena Ultimax
 
 The goal is to extend the game with community-created content.
@@ -11,7 +13,7 @@ P4AU Improvement Mod is coded using Visual Studio 2022 (toolset v143) using the 
 To compile, you should only need to load the sln file and compile as-is. No changes should be needed to the solution or source.<br>
 Copy the compiled binary and settings.ini files from the bin/ folder into the game's root folder.
 
-## Requirements
+## Compiling Requirements
 - Visual Studio 2022 (toolset v143) (Windows SDK 11)
 
 ### Download from Visual Studio Installer
@@ -24,6 +26,7 @@ Copy the compiled binary and settings.ini files from the bin/ folder into the ga
 - [Dear ImGui](https://github.com/ocornut/imgui)
 
 ## Thanks to the people who have helped the mod along the way
+* Tmbkoren
 * KoviDomi
 * Labreezy
 * Neptune
@@ -31,9 +34,6 @@ Copy the compiled binary and settings.ini files from the bin/ folder into the ga
 * SegGel
 * Karasu
 * Everybody in the P4AU community that has given support or feedback of any kind!
-
-## Extra thanks to
-cazz for imgui internal hook template
 
 ## Legal
 ```
