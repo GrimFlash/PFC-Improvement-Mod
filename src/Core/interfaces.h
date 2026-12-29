@@ -22,3 +22,5 @@ struct gameVals_t
 
 extern interfaces_t g_interfaces;
 extern gameVals_t g_gameVals;
+
+void CleanupInterfaces();
