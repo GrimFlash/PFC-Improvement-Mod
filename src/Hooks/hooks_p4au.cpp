@@ -26,7 +26,7 @@ __int64 __stdcall GetGameStateDetour(__int64 a1, int a2) // Detour function
 		mov[r12], rcx
 	}
 
-	if (*g_gameVals.pGameState == GameState_TitleScreen)
+	if (*g_gameVals.pGameState == GameState_IntroVideoPlaying)
 		WindowManager::GetInstance().ShowStartupNotification();
 
 	if (*g_gameVals.pGameState == GameState_VictoryScreen || GameState_MainMenu || GameState_SimpleResults)
