@@ -214,6 +214,7 @@
     <ClInclude Include="src\Overlay\Window\IWindow.h" />
     <ClInclude Include="src\Hooks\hooks_d3d9.h" />
     <ClInclude Include="src\Core\utils.h" />
+    <ClInclude Include="src\Core\memory.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Palette\impl_templates.cpp" />

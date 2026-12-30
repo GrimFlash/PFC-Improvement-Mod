@@ -90,6 +90,9 @@
     <ClInclude Include="src\Core\utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\Core\memory.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="src\Overlay\Window\MainWindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
