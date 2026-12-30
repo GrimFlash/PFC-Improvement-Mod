@@ -4,30 +4,29 @@
 
 bool isInMatch()
 {
-	return *g_gameVals.pGameState == GameState_InMatch;
+    return g_gameVals.pGameState != nullptr
+        && *g_gameVals.pGameState == GameState_InMatch;
 }
 
 bool isPaletteEditingEnabledInCurrentState()
 {
-	bool isEnabledInCurrentState =
-		*g_gameVals.pGameState == GameState_InMatch;
+    if (!isInMatch() || g_gameVals.pGameMode == nullptr)
+        return false;
 
-	bool isEnabledInCurrentMode =
-		*g_gameVals.pGameMode == GameMode_Training ||
-		*g_gameVals.pGameMode == GameMode_Versus;
+    const int mode = *g_gameVals.pGameMode;
 
-	return isEnabledInCurrentState && isEnabledInCurrentMode;
+    return mode == GameMode_Training ||
+        mode == GameMode_Versus;
 }
 
 bool isTrainingToolsEnabledInCurrentState()
 {
-	bool isEnabledInCurrentState =
-		*g_gameVals.pGameState == GameState_InMatch;
+    if (!isInMatch() || g_gameVals.pGameMode == nullptr)
+        return false;
 
-	bool isEnabledInCurrentMode =
-		*g_gameVals.pGameMode == GameMode_Training ||
-		*g_gameVals.pGameMode == GameMode_Versus ||
-		*g_gameVals.pGameMode == GameMode_Theater;
+    const int mode = *g_gameVals.pGameMode;
 
-	return isEnabledInCurrentState && isEnabledInCurrentMode;
+    return mode == GameMode_Training ||
+        mode == GameMode_Versus ||
+        mode == GameMode_Theater;
 }
