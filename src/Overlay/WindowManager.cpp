@@ -246,13 +246,7 @@ void WindowManager::Render(IDirect3DDevice9* pDevice)
 	bool isFrameDataWindowOpen =
 		m_windowContainer->GetWindow(WindowType_FrameDataWindow)->IsOpen();
 
-	/*
-	if (*g_gameVals.pGameState == GameState_InMatch)
-	{
-		ImGui::GetIO().MouseDrawCursor = isMainWindowOpen || isDebugWindowOpen || isLogWindowOpen
-		|| isPaletteEditorWindowOpen || isFrameDataWindowOpen;
-	}
-	*/
+	ImGui::GetIO().MouseDrawCursor = (isMainWindowOpen || isDebugWindowOpen || isLogWindowOpen || isPaletteEditorWindowOpen || isFrameDataWindowOpen);
 
 	DrawAllWindows();
 
