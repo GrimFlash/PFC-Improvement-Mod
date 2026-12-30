@@ -26,10 +26,12 @@ __int64 __stdcall GetGameStateDetour(__int64 a1, int a2) // Detour function
 		mov[r12], rcx
 	}
 
-	if (*g_gameVals.pGameState == GameState_IntroVideoPlaying)
+	const int state = *g_gameVals.pGameState;
+
+	if (state == GameState_IntroVideoPlaying)
 		WindowManager::GetInstance().ShowStartupNotification();
 
-	if (*g_gameVals.pGameState == GameState_VictoryScreen || GameState_MainMenu || GameState_SimpleResults)
+	if (state == GameState_VictoryScreen || state == GameState_MainMenu || state == GameState_SimpleResults)
 		MatchState::OnMatchEnd();
 	
 	return pGetGameStateOriginal(a1, a2); // Return original function
