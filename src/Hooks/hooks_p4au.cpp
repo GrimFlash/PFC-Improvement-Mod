@@ -31,6 +31,7 @@ __int64 __stdcall GetGameStateDetour(__int64 a1, int a2) // Detour function
 	if (state == GameState_IntroVideoPlaying)
 		WindowManager::GetInstance().ShowStartupNotification();
 
+	// This is not calling at the right times right now (calls right after transitioning from these modes). This should fix itself when I rework hooking logic -GrimFlash 
 	if (state == GameState_VictoryScreen || state == GameState_MainMenu || state == GameState_SimpleResults)
 		MatchState::OnMatchEnd();
 	
